@@ -157,6 +157,15 @@ export async function requireAdmin(): Promise<SessionUser> {
   return session;
 }
 
+/** Admin of one specific organization (e.g. tools that exist only for RevenelX Blue). */
+export async function requireOrganizationAdmin(
+  organizationId: string
+): Promise<SessionUser> {
+  const session = await requireAdmin();
+  if (session.organizationId !== organizationId) throw new Error("Forbidden");
+  return session;
+}
+
 export async function getCurrentUser(): Promise<User | null> {
   const session = await getSession();
   if (!session) return null;

@@ -3,9 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import OrgSidebarHeader from "@/components/OrgSidebarHeader";
-import { NAV_ITEMS } from "@/lib/nav-items";
+import SidebarArt from "@/components/SidebarArt";
+import { visibleNavItems } from "@/lib/nav-items";
 import { orgSidebarVariant } from "@/lib/org-sidebar";
 import { tabToPath } from "@/lib/navigation";
+import blueSidebarArt from "@/public/revenelx-blue-sidebar.png";
 
 export type NavTab =
   | "overview"
@@ -13,7 +15,8 @@ export type NavTab =
   | "campaign"
   | "cost"
   | "team"
-  | "invoices";
+  | "invoices"
+  | "proposals";
 
 interface SidebarProps {
   activeTab: NavTab;
@@ -64,7 +67,7 @@ export default function Sidebar({
   const [isDragging, setIsDragging] = useState(false);
   const [previewTab, setPreviewTab] = useState<NavTab | null>(null);
 
-  const visibleItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
+  const visibleItems = visibleNavItems(isAdmin, user?.organizationId);
   const indicatorReady = indicator.opacity > 0 && indicator.height > 0;
 
   const measureTab = useCallback((tab: NavTab) => {
@@ -263,7 +266,8 @@ export default function Sidebar({
         ? activeTab
         : null;
 
-  const greenSidebar = orgSidebarVariant(user?.organizationId) === "green";
+  const sidebarVariant = orgSidebarVariant(user?.organizationId);
+  const greenSidebar = sidebarVariant === "green";
 
   return (
     <aside
@@ -278,7 +282,9 @@ export default function Sidebar({
 
       <nav
         ref={navRef}
-        className="relative min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto px-3 py-4 touch-none"
+        className={`relative min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto px-3 py-4 touch-none ${
+          sidebarVariant === "blue" ? "flex flex-col" : ""
+        }`}
         onPointerDown={handleNavPointerDown}
         onPointerMove={handleNavPointerMove}
         onPointerUp={handleNavPointerUp}
@@ -341,6 +347,10 @@ export default function Sidebar({
             </button>
           );
         })}
+
+        {sidebarVariant === "blue" && (
+          <SidebarArt src={blueSidebarArt} />
+        )}
       </nav>
 
       <div

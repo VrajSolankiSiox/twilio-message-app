@@ -1,5 +1,5 @@
 import type { NavTab } from "@/components/Sidebar";
-import { TAB_ORDER } from "@/lib/navigation";
+import { TAB_ORDER, isTabAvailableForOrganization } from "@/lib/navigation";
 
 export interface NavItem {
   id: NavTab;
@@ -103,7 +103,35 @@ const NAV_BY_ID: Record<NavTab, NavItem> = {
       </svg>
     ),
   },
+  proposals: {
+    id: "proposals",
+    label: "Proposals",
+    shortLabel: "Proposal",
+    adminOnly: true,
+    icon: (
+      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.75}
+          d="M15.232 5.232l3.536 3.536M9 13l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 16.536A4 4 0 0110.708 17.6L7 18.5l.9-3.708A4 4 0 019 13zM5 21h14"
+        />
+      </svg>
+    ),
+  },
 };
 
 /** Stable order — must include every NavTab (see TAB_ORDER). */
 export const NAV_ITEMS: NavItem[] = TAB_ORDER.map((id) => NAV_BY_ID[id]);
+
+/** Items the user may see: admin-only tabs need an admin, org-only tabs (Proposals: Blue) need that org. */
+export function visibleNavItems(
+  isAdmin: boolean,
+  organizationId: string | null | undefined
+): NavItem[] {
+  return NAV_ITEMS.filter(
+    (item) =>
+      (!item.adminOnly || isAdmin) &&
+      isTabAvailableForOrganization(item.id, organizationId)
+  );
+}

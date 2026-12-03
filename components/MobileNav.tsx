@@ -3,11 +3,12 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import LiquidGlassIndicator from "@/components/LiquidGlassIndicator";
 import type { NavTab } from "@/components/Sidebar";
-import { NAV_ITEMS } from "@/lib/nav-items";
+import { visibleNavItems } from "@/lib/nav-items";
 
 interface MobileNavProps {
   activeTab: NavTab;
   isAdmin: boolean;
+  organizationId?: string;
   onTabChange: (tab: NavTab) => void;
 }
 
@@ -25,6 +26,7 @@ const DRAG_THRESHOLD = 4;
 export default function MobileNav({
   activeTab,
   isAdmin,
+  organizationId,
   onTabChange,
 }: MobileNavProps) {
   const navRef = useRef<HTMLDivElement>(null);
@@ -51,8 +53,8 @@ export default function MobileNav({
   });
 
   const visibleItems = useMemo(
-    () => NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin),
-    [isAdmin]
+    () => visibleNavItems(isAdmin, organizationId),
+    [isAdmin, organizationId]
   );
   const indicatorReady = target.opacity > 0 && target.width > 0;
   const blobHeight = NAV_HEIGHT - INDICATOR_INSET_Y * 2;

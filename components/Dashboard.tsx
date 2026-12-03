@@ -17,22 +17,25 @@ import Campaigns from "@/components/Campaigns";
 import CostDashboard from "@/components/CostDashboard";
 import OverviewDashboard from "@/components/OverviewDashboard";
 import InvoiceGenerator from "@/components/InvoiceGenerator";
+import ProposalGenerator from "@/components/ProposalGenerator";
 import AppPageFrame from "@/components/AppPageFrame";
 import MessageNotificationControls from "@/components/messages/MessageNotificationControls";
 import PageLoadingSkeleton from "@/components/PageLoadingSkeleton";
 import UserManagement from "@/components/UserManagement";
 import { APP_TESTING_BADGE } from "@/lib/app-layout";
-import { ORGANIZATION_GREEN_ID } from "@/lib/organization-ids";
+import { ORGANIZATION_BLUE_ID, ORGANIZATION_GREEN_ID } from "@/lib/organization-ids";
 import { apiFetch, setAuthToken } from "@/lib/api-client";
 import {
   isAdminTab,
   isCampaignAppPath,
+  isTabAvailableForOrganization,
   normalizeAppPathname,
   pathnameToTab,
   resolveTabFromPathname,
   tabToPath,
 } from "@/lib/navigation";
 import { invoiceViewFromPath } from "@/lib/invoice-navigation";
+import { proposalViewFromPath } from "@/lib/proposal-navigation";
 
 export interface CurrentUser {
   id: string;
@@ -102,7 +105,9 @@ export default function Dashboard() {
   };
 
   const isAdmin = user?.role === "admin";
+  const isBlue = user?.organizationId === ORGANIZATION_BLUE_ID;
   const invoiceView = invoiceViewFromPath(pathname);
+  const proposalView = proposalViewFromPath(pathname);
 
   const pageTitles: Record<NavTab, string> = {
     overview: "Dashboard",
@@ -116,6 +121,12 @@ export default function Dashboard() {
         : invoiceView === "create"
           ? "Add Invoice"
           : "Edit Invoice",
+    proposals:
+      proposalView === "list"
+        ? "Saved Proposals"
+        : proposalView === "create"
+          ? "Add Proposal"
+          : "Edit Proposal",
   };
 
   useEffect(() => {
@@ -136,6 +147,9 @@ export default function Dashboard() {
       router.replace("/messages");
       return;
     } else if (!isAdmin && isAdminTab(routeTab)) {
+      router.replace("/messages");
+      return;
+    } else if (!isTabAvailableForOrganization(routeTab, user.organizationId)) {
       router.replace("/messages");
       return;
     }
@@ -288,12 +302,26 @@ export default function Dashboard() {
                 </AppPageFrame>
               </TabPanel>
             )}
+
+            {isAdmin && isBlue && (
+              <TabPanel
+                activeTab={activeTab}
+                tab="proposals"
+                mounted={isTabMounted("proposals")}
+                className="min-h-0 overflow-hidden"
+              >
+                <AppPageFrame>
+                  <ProposalGenerator />
+                </AppPageFrame>
+              </TabPanel>
+            )}
           </div>
         </div>
 
         <MobileNav
           activeTab={activeTab}
           isAdmin={isAdmin}
+          organizationId={user.organizationId}
           onTabChange={handleTabChange}
         />
       </div>

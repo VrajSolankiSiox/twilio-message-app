@@ -1,0 +1,33 @@
+/*
+ * Fills the leftover height of the sidebar nav (a flex column) and lines up with the
+ * inside of the .nav-track panel. The track is absolutely positioned with inset-y-4,
+ * and the nav's `space-y-1` also gives it a 4px bottom margin, so its bottom edge sits
+ * 20px above the nav's bottom (16px padding + 4px). The 1px insets keep the track's
+ * border visible around the figure.
+ */
+.sidebar-art {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin: 8px 1px 5px; /* 5px = 4px track margin + 1px track border */
+  overflow: hidden;
+  border-bottom-left-radius: 15px; /* track is rounded-2xl (16px) minus its 1px border */
+  border-bottom-right-radius: 15px;
+  container-type: size;
+}
+
+.sidebar-art__figure {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  flex-shrink: 0;
+}
+
+/* Too little room for a recognizable figure: show nothing rather than a sliver of hair. */
+@container (max-height: 96px) {
+  .sidebar-art__figure {
+    display: none;
+  }
+}

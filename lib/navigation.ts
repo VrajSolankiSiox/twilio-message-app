@@ -1,4 +1,5 @@
 import type { NavTab } from "@/components/Sidebar";
+import { ORGANIZATION_BLUE_ID } from "@/lib/organization-ids";
 
 /** Strip query/hash, trailing slashes, and map legacy /bulk → /campaign */
 export function normalizeAppPathname(pathname: string): string {
@@ -18,6 +19,11 @@ export function isInvoiceAppPath(pathname: string): boolean {
   return path === "/invoices" || path.startsWith("/invoices/");
 }
 
+export function isProposalAppPath(pathname: string): boolean {
+  const path = normalizeAppPathname(pathname);
+  return path === "/proposals" || path.startsWith("/proposals/");
+}
+
 export const TAB_ORDER: NavTab[] = [
   "overview",
   "messages",
@@ -25,6 +31,7 @@ export const TAB_ORDER: NavTab[] = [
   "cost",
   "team",
   "invoices",
+  "proposals",
 ];
 
 export const TAB_ROUTES: Record<NavTab, string> = {
@@ -34,9 +41,15 @@ export const TAB_ROUTES: Record<NavTab, string> = {
   cost: "/cost",
   team: "/team",
   invoices: "/invoices",
+  proposals: "/proposals",
 };
 
-const ADMIN_TABS = new Set<NavTab>(["campaign", "cost", "invoices"]);
+const ADMIN_TABS = new Set<NavTab>(["campaign", "cost", "invoices", "proposals"]);
+
+/** Tabs that exist for one organization only (tab → organization id). */
+const ORGANIZATION_TABS: Partial<Record<NavTab, string>> = {
+  proposals: ORGANIZATION_BLUE_ID,
+};
 
 /** @deprecated Old nav id from earlier builds — maps to campaign */
 export type LegacyNavTab = "bulk";
@@ -57,6 +70,9 @@ export function pathnameToTab(pathname: string): NavTab | null {
   if (isInvoiceAppPath(canonicalPath)) {
     return "invoices";
   }
+  if (isProposalAppPath(canonicalPath)) {
+    return "proposals";
+  }
   const entry = Object.entries(TAB_ROUTES).find(([, path]) => path === canonicalPath);
   return entry ? (entry[0] as NavTab) : null;
 }
@@ -67,4 +83,13 @@ export function resolveTabFromPathname(pathname: string): NavTab {
 
 export function isAdminTab(tab: NavTab | LegacyNavTab): boolean {
   return ADMIN_TABS.has(normalizeNavTab(tab));
+}
+
+/** False when the tab belongs to a different organization (e.g. Proposals is Blue only). */
+export function isTabAvailableForOrganization(
+  tab: NavTab | LegacyNavTab,
+  organizationId: string | null | undefined
+): boolean {
+  const only = ORGANIZATION_TABS[normalizeNavTab(tab)];
+  return !only || only === organizationId;
 }

@@ -23,7 +23,8 @@ export function orgSidebarTheme(organizationId: string | undefined): OrgSidebarT
     return { subtitleClass: "text-emerald-800/95" };
   }
   if (variant === "blue") {
-    return { subtitleClass: "text-sky-900/95" };
+    // Same blue as the RevenelX logo (public/revenelx-logo.png).
+    return { subtitleClass: "text-[#0013E6]" };
   }
   return { subtitleClass: "text-zinc-600" };
 }
