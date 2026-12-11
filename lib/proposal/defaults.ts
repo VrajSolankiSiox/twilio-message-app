@@ -12,6 +12,18 @@ export const PROPOSAL_LOGO_FALLBACK =
 
 export const PROPOSAL_TITLE = "DRIVER RECRUITMENT SERVICES AGREEMENT";
 
+/** Cursive font for typed signatures (Great Vibes, SIL OFL — see public/fonts). */
+export const PROPOSAL_SIGNATURE_FONT_PATH = "/fonts/GreatVibes-Regular.ttf";
+export const PROPOSAL_SIGNATURE_FONT_FAMILY = "ProposalSignature";
+
+/** RevenelX signs every proposal; these prefill the agency side (all still editable). */
+export const REVENELX_SIGNER = {
+  address: "4080 McGinnis Ferry Rd., Bldg. 200, Ste 204\nAlpharetta, GA 30005",
+  representative: "Sash K",
+  designation: "Operations Manager",
+  signature: "Sash K",
+} as const;
+
 export const PROPOSAL_TEXT_FIELDS: ProposalTextField[] = [
   "agencyName",
   "agencyWebsite",
@@ -50,14 +62,17 @@ export const PROPOSAL_DAY_FIELDS: ProposalNumberField[] = [
   "terminationNoticeDays",
 ];
 
-/** Blank text fields print as signature-style lines, as in the original agreement. */
+/**
+ * Blank text fields print as signature-style lines, as in the original agreement.
+ * Dates are left blank here; newProposalData() fills them with today's date.
+ */
 export const defaultProposalData: ProposalData = {
   agencyName: "Revenel Workforce",
   agencyWebsite: "revenelworkforce.com",
   effectiveDate: "",
   governingState: "",
-  agencyAddress: "",
-  agencyRepresentative: "",
+  agencyAddress: REVENELX_SIGNER.address,
+  agencyRepresentative: REVENELX_SIGNER.representative,
   clientCompanyName: "",
   clientAddress: "",
   clientRepresentative: "",
@@ -75,8 +90,8 @@ export const defaultProposalData: ProposalData = {
   paymentDueBusinessDays: 5,
   candidateOwnershipDays: 90,
   terminationNoticeDays: 15,
-  agencyDesignation: "",
-  agencySignature: "",
+  agencyDesignation: REVENELX_SIGNER.designation,
+  agencySignature: REVENELX_SIGNER.signature,
   agencySignatureDate: "",
   clientDesignation: "",
   clientSignature: "",
@@ -85,6 +100,25 @@ export const defaultProposalData: ProposalData = {
 
 export function cloneProposalData(data: ProposalData): ProposalData {
   return { ...data };
+}
+
+/** "December 11, 2026" — the style used for dates in the agreement. */
+export function formatProposalDate(date: Date = new Date()): string {
+  return date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+/** A new proposal: RevenelX signer prefilled, effective and RevenelX signing dates = today. */
+export function newProposalData(today: Date = new Date()): ProposalData {
+  const date = formatProposalDate(today);
+  return {
+    ...defaultProposalData,
+    effectiveDate: date,
+    agencySignatureDate: date,
+  };
 }
 
 export function proposalTotal(data: Pick<ProposalData, "firstPaymentAmount" | "secondPaymentAmount">): number {
