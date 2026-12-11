@@ -1,0 +1,20 @@
+/* Great Vibes (SIL Open Font License, public/fonts/GreatVibes-OFL.txt): typed signatures,
+   shown in the form exactly as they print on the agreement. */
+@font-face {
+  font-family: "DispatchAgreementSignature";
+  src: url("/fonts/GreatVibes-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+.dispatch-signature-input {
+  font-family: "DispatchAgreementSignature", cursive;
+  font-size: 1.5rem;
+  line-height: 1.25rem;
+  color: #1f2a44;
+}
+
+/* Keep the placeholder readable in the normal UI font. */
+.dispatch-signature-input::placeholder {
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-size: 0.875rem;
+}

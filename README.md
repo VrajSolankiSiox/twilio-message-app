@@ -1,6 +1,6 @@
 # RevenelX Messaging
 
-RevenelX Messaging is a team SMS platform built on Twilio. It has a shared inbox where conversations can be assigned and closed, bulk campaigns, cost and usage reports, invoices, driver recruitment proposals (RevenelX Blue only) and browser calling. One deployment serves two organizations, **RevenelX Green** and **RevenelX Blue**, and keeps their data separate.
+RevenelX Messaging is a team SMS platform built on Twilio. It has a shared inbox where conversations can be assigned and closed, bulk campaigns, cost and usage reports, invoices, driver recruitment proposals and a carrier dispatch agreement generator (both RevenelX Blue only; the dispatch agreement at `/dispatch-agreement` is open to every Blue user and generates the PDF in the browser, with nothing stored) and browser calling. One deployment serves two organizations, **RevenelX Green** and **RevenelX Blue**, and keeps their data separate.
 
 | Piece | Code | Runs on |
 | --- | --- | --- |
