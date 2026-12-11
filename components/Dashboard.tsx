@@ -18,6 +18,7 @@ import CostDashboard from "@/components/CostDashboard";
 import OverviewDashboard from "@/components/OverviewDashboard";
 import InvoiceGenerator from "@/components/InvoiceGenerator";
 import ProposalGenerator from "@/components/ProposalGenerator";
+import DispatchAgreementGenerator from "@/components/DispatchAgreementGenerator";
 import AppPageFrame from "@/components/AppPageFrame";
 import MessageNotificationControls from "@/components/messages/MessageNotificationControls";
 import PageLoadingSkeleton from "@/components/PageLoadingSkeleton";
@@ -127,6 +128,7 @@ export default function Dashboard() {
         : proposalView === "create"
           ? "Add Proposal"
           : "Edit Proposal",
+    dispatch: "Carrier Dispatch Agreement",
   };
 
   useEffect(() => {
@@ -312,6 +314,19 @@ export default function Dashboard() {
               >
                 <AppPageFrame>
                   <ProposalGenerator />
+                </AppPageFrame>
+              </TabPanel>
+            )}
+
+            {isBlue && (
+              <TabPanel
+                activeTab={activeTab}
+                tab="dispatch"
+                mounted={isTabMounted("dispatch")}
+                className="min-h-0 overflow-hidden"
+              >
+                <AppPageFrame>
+                  <DispatchAgreementGenerator />
                 </AppPageFrame>
               </TabPanel>
             )}

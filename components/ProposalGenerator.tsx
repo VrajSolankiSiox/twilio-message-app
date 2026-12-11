@@ -6,14 +6,17 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   PROPOSAL_LOGO_FALLBACK,
   PROPOSAL_LOGO_PATH,
+  PROPOSAL_SIGNATURE_FONT_PATH,
   cloneProposalData,
   defaultProposalData,
   defaultProposalName,
   dueClause,
   formatDays,
   formatProposalAmount,
+  newProposalData,
   proposalTotal,
 } from "@/lib/proposal/defaults";
+import "./proposal/proposal-signature.css";
 import type {
   ProposalData,
   ProposalNumberField,
@@ -57,6 +60,7 @@ function TextField({
   type = "text",
   rows,
   hint,
+  inputClassName = "",
 }: {
   label: string;
   value: string;
@@ -65,6 +69,7 @@ function TextField({
   type?: "text" | "email";
   rows?: number;
   hint?: string;
+  inputClassName?: string;
 }) {
   return (
     <div>
@@ -84,7 +89,7 @@ function TextField({
           value={value}
           maxLength={2000}
           onChange={(event) => onChange(event.target.value)}
-          className={APP_INPUT}
+          className={`${APP_INPUT} ${inputClassName}`}
           placeholder={placeholder}
         />
       )}
@@ -182,11 +187,13 @@ async function resolveLogoSrc(): Promise<string> {
 }
 
 async function renderProposalPdf(data: ProposalData): Promise<Blob> {
-  const [{ pdf }, { default: ProposalDocument }, logoSrc] = await Promise.all([
-    import("@react-pdf/renderer"),
-    import("@/components/proposal/ProposalDocument"),
-    resolveLogoSrc(),
-  ]);
+  const [{ pdf }, { default: ProposalDocument, registerProposalFonts }, logoSrc] =
+    await Promise.all([
+      import("@react-pdf/renderer"),
+      import("@/components/proposal/ProposalDocument"),
+      resolveLogoSrc(),
+    ]);
+  registerProposalFonts(`${window.location.origin}${PROPOSAL_SIGNATURE_FONT_PATH}`);
   return pdf(<ProposalDocument data={data} logoSrc={logoSrc} />).toBlob();
 }
 
@@ -195,9 +202,7 @@ export default function ProposalGenerator() {
   const router = useRouter();
   const view = proposalViewFromPath(pathname);
   const detailId = proposalDetailIdFromPath(pathname);
-  const [form, setForm] = useState<ProposalData>(() =>
-    cloneProposalData(defaultProposalData)
-  );
+  const [form, setForm] = useState<ProposalData>(() => newProposalData());
   const [savedProposals, setSavedProposals] = useState<SavedProposal[]>([]);
   const [selectedProposalId, setSelectedProposalId] = useState<string | null>(null);
   const [savedName, setSavedName] = useState("");
@@ -246,7 +251,7 @@ export default function ProposalGenerator() {
     setSelectedProposalId(null);
     setSavedName("");
     setSavedSnapshot(null);
-    setForm(cloneProposalData(defaultProposalData));
+    setForm(newProposalData());
     setError(null);
     setSuccess(null);
   }, [pathname, view]);
@@ -280,7 +285,7 @@ export default function ProposalGenerator() {
     setSelectedProposalId(null);
     setSavedName("");
     setSavedSnapshot(null);
-    setForm(cloneProposalData(defaultProposalData));
+    setForm(newProposalData());
     setError(null);
     setSuccess(null);
     router.push(PROPOSAL_ROUTES.new);
@@ -288,9 +293,9 @@ export default function ProposalGenerator() {
 
   const handleReset = () => {
     setForm(
-      cloneProposalData(
-        selectedProposalId && savedSnapshot ? savedSnapshot : defaultProposalData
-      )
+      selectedProposalId && savedSnapshot
+        ? cloneProposalData(savedSnapshot)
+        : newProposalData()
     );
     setSuccess(null);
   };
@@ -608,6 +613,7 @@ export default function ProposalGenerator() {
             value={form.effectiveDate}
             onChange={setText("effectiveDate")}
             placeholder="e.g. December 3, 2026"
+            hint="Today's date on a new proposal."
           />
           <TextField
             label="Governing law — State of"
@@ -619,7 +625,10 @@ export default function ProposalGenerator() {
       </Section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Section title="Recruitment Agency">
+        <Section
+          title="Recruitment Agency"
+          description="Prefilled for RevenelX on every new proposal. Edit if needed."
+        >
           <div className="space-y-4">
             <TextField
               label="Address"
@@ -803,6 +812,8 @@ export default function ProposalGenerator() {
               value={form.agencySignature}
               onChange={setText("agencySignature")}
               placeholder="Leave empty to sign by hand"
+              inputClassName="proposal-signature-font"
+              hint="Prints in a handwritten signature style."
             />
             <TextField
               label="Date"
@@ -824,6 +835,7 @@ export default function ProposalGenerator() {
               value={form.clientSignature}
               onChange={setText("clientSignature")}
               placeholder="Leave empty to sign by hand"
+              inputClassName="proposal-signature-font"
             />
             <TextField
               label="Date"

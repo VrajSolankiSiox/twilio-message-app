@@ -1,0 +1,19 @@
+/* Great Vibes (SIL Open Font License, public/fonts/GreatVibes-OFL.txt): typed signatures. */
+@font-face {
+  font-family: "ProposalSignature";
+  src: url("/fonts/GreatVibes-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+.proposal-signature-font {
+  font-family: "ProposalSignature", cursive;
+  font-size: 1.5rem;
+  line-height: 1.25rem;
+  color: #15294c;
+}
+
+/* Keep the placeholder readable in the normal UI font. */
+.proposal-signature-font::placeholder {
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-size: 0.875rem;
+}

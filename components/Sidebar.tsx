@@ -16,7 +16,8 @@ export type NavTab =
   | "cost"
   | "team"
   | "invoices"
-  | "proposals";
+  | "proposals"
+  | "dispatch";
 
 interface SidebarProps {
   activeTab: NavTab;

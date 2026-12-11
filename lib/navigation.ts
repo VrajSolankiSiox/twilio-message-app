@@ -32,6 +32,7 @@ export const TAB_ORDER: NavTab[] = [
   "team",
   "invoices",
   "proposals",
+  "dispatch",
 ];
 
 export const TAB_ROUTES: Record<NavTab, string> = {
@@ -42,6 +43,7 @@ export const TAB_ROUTES: Record<NavTab, string> = {
   team: "/team",
   invoices: "/invoices",
   proposals: "/proposals",
+  dispatch: "/dispatch-agreement",
 };
 
 const ADMIN_TABS = new Set<NavTab>(["campaign", "cost", "invoices", "proposals"]);
@@ -49,6 +51,8 @@ const ADMIN_TABS = new Set<NavTab>(["campaign", "cost", "invoices", "proposals"]
 /** Tabs that exist for one organization only (tab → organization id). */
 const ORGANIZATION_TABS: Partial<Record<NavTab, string>> = {
   proposals: ORGANIZATION_BLUE_ID,
+  /** Carrier Dispatch Agreement: every RevenelX Blue user, admin or not. */
+  dispatch: ORGANIZATION_BLUE_ID,
 };
 
 /** @deprecated Old nav id from earlier builds — maps to campaign */

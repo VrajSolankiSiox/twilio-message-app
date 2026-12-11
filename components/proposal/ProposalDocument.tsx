@@ -1,5 +1,6 @@
 import {
   Document,
+  Font,
   Image,
   Link,
   Page,
@@ -8,6 +9,7 @@ import {
   View,
 } from "@react-pdf/renderer";
 import {
+  PROPOSAL_SIGNATURE_FONT_FAMILY,
   PROPOSAL_TITLE,
   dueClause,
   formatDays,
@@ -167,6 +169,22 @@ const styles = StyleSheet.create({
   fieldLabel: {
     flexShrink: 0,
   },
+  signatureLine: {
+    flexGrow: 1,
+    flexBasis: 0,
+    marginLeft: 2,
+    marginRight: 18,
+    borderBottomWidth: 0.6,
+    borderBottomColor: RULE,
+    paddingLeft: 4,
+  },
+  signatureText: {
+    fontFamily: PROPOSAL_SIGNATURE_FONT_FAMILY,
+    fontSize: 18,
+    lineHeight: 1,
+    color: NAVY,
+    marginBottom: -3,
+  },
   fieldLine: {
     flexGrow: 1,
     flexBasis: 0,
@@ -312,6 +330,35 @@ function FieldLine({
     <View style={rowStyle} wrap={false}>
       <Text style={styles.fieldLabel}>{label}: </Text>
       <View style={styles.fieldLine} />
+    </View>
+  );
+}
+
+let signatureFontSrc: string | null = null;
+
+/**
+ * Register the cursive signature font before rendering. `src` is a URL in the browser
+ * (e.g. `${origin}/fonts/GreatVibes-Regular.ttf`) or a file path in Node.
+ */
+export function registerProposalFonts(src: string) {
+  if (signatureFontSrc === src) return;
+  Font.register({ family: PROPOSAL_SIGNATURE_FONT_FAMILY, src });
+  signatureFontSrc = src;
+}
+
+/** "Signature:" with the typed name in a cursive hand on the line, or a blank line. */
+function SignatureLine({ value }: { value: string }) {
+  const typed = value.trim();
+  return (
+    <View style={[styles.fieldRow, styles.fieldRowSpaced]} wrap={false}>
+      <Text style={styles.fieldLabel}>Signature: </Text>
+      <View style={styles.signatureLine}>
+        {typed ? (
+          <Text style={styles.signatureText} hyphenationCallback={wholeWords}>
+            {typed}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -644,7 +691,7 @@ export default function ProposalDocument({ data, logoSrc }: ProposalDocumentProp
                     value={data.agencyRepresentative}
                   />
                   <FieldLine spaced label="Designation" value={data.agencyDesignation} />
-                  <FieldLine spaced label="Signature" value={data.agencySignature} />
+                  <SignatureLine value={data.agencySignature} />
                   <FieldLine spaced label="Date" value={data.agencySignatureDate} />
                 </View>
                 <View style={[styles.half, styles.bodyCell]}>
@@ -655,7 +702,7 @@ export default function ProposalDocument({ data, logoSrc }: ProposalDocumentProp
                     value={data.clientRepresentative}
                   />
                   <FieldLine spaced label="Designation" value={data.clientDesignation} />
-                  <FieldLine spaced label="Signature" value={data.clientSignature} />
+                  <SignatureLine value={data.clientSignature} />
                   <FieldLine spaced label="Date" value={data.clientSignatureDate} />
                 </View>
               </View>
