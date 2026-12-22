@@ -107,7 +107,6 @@ const NAV_BY_ID: Record<NavTab, NavItem> = {
     id: "proposals",
     label: "Proposals",
     shortLabel: "Proposal",
-    adminOnly: true,
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path

@@ -46,7 +46,7 @@ export const TAB_ROUTES: Record<NavTab, string> = {
   dispatch: "/dispatch-agreement",
 };
 
-const ADMIN_TABS = new Set<NavTab>(["campaign", "cost", "invoices", "proposals"]);
+const ADMIN_TABS = new Set<NavTab>(["campaign", "cost", "invoices"]);
 
 /** Tabs that exist for one organization only (tab → organization id). */
 const ORGANIZATION_TABS: Partial<Record<NavTab, string>> = {

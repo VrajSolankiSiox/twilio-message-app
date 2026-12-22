@@ -305,7 +305,7 @@ export default function Dashboard() {
               </TabPanel>
             )}
 
-            {isAdmin && isBlue && (
+            {isBlue && (
               <TabPanel
                 activeTab={activeTab}
                 tab="proposals"
@@ -313,7 +313,7 @@ export default function Dashboard() {
                 className="min-h-0 overflow-hidden"
               >
                 <AppPageFrame>
-                  <ProposalGenerator />
+                  <ProposalGenerator canDelete={isAdmin} />
                 </AppPageFrame>
               </TabPanel>
             )}

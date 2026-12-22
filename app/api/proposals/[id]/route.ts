@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireOrganizationAdmin } from "@/lib/auth";
+import { requireOrganizationAdmin, requireOrganizationMember } from "@/lib/auth";
 import { deleteProposal, updateProposal } from "@/lib/db/proposals";
 import { ORGANIZATION_BLUE_ID } from "@/lib/organization-ids";
 
@@ -16,7 +16,7 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireOrganizationAdmin(ORGANIZATION_BLUE_ID);
+    await requireOrganizationMember(ORGANIZATION_BLUE_ID);
   } catch (error) {
     return authError(error);
   }
@@ -37,6 +37,7 @@ export async function PUT(
   }
 }
 
+/** Deleting is permanent, so it is limited to Blue admins. */
 export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }

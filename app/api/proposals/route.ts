@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireOrganizationAdmin } from "@/lib/auth";
+import { requireOrganizationMember } from "@/lib/auth";
 import { createProposal, listProposals } from "@/lib/db/proposals";
 import { ORGANIZATION_BLUE_ID } from "@/lib/organization-ids";
 
-/** Proposals are a RevenelX Blue tool: only Blue admins may use them. */
+/** Proposals are a RevenelX Blue tool: any Blue member may use them, only admins may delete. */
 function authError(error: unknown) {
   const message = error instanceof Error ? error.message : "Forbidden";
   return NextResponse.json(
@@ -14,7 +14,7 @@ function authError(error: unknown) {
 
 export async function GET() {
   try {
-    await requireOrganizationAdmin(ORGANIZATION_BLUE_ID);
+    await requireOrganizationMember(ORGANIZATION_BLUE_ID);
   } catch (error) {
     return authError(error);
   }
@@ -31,7 +31,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   let session;
   try {
-    session = await requireOrganizationAdmin(ORGANIZATION_BLUE_ID);
+    session = await requireOrganizationMember(ORGANIZATION_BLUE_ID);
   } catch (error) {
     return authError(error);
   }

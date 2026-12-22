@@ -197,7 +197,7 @@ async function renderProposalPdf(data: ProposalData): Promise<Blob> {
   return pdf(<ProposalDocument data={data} logoSrc={logoSrc} />).toBlob();
 }
 
-export default function ProposalGenerator() {
+export default function ProposalGenerator({ canDelete }: { canDelete: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const view = proposalViewFromPath(pathname);
@@ -502,14 +502,16 @@ export default function ProposalGenerator() {
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(proposal)}
-                      disabled={deletingId === proposal.id}
-                      className="inline-flex items-center justify-center rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {deletingId === proposal.id ? "Deleting..." : "Delete"}
-                    </button>
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(proposal)}
+                        disabled={deletingId === proposal.id}
+                        className="inline-flex items-center justify-center rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {deletingId === proposal.id ? "Deleting..." : "Delete"}
+                      </button>
+                    )}
                     <Link
                       href={PROPOSAL_ROUTES.detail(proposal.id)}
                       className="inline-flex items-center justify-center rounded-xl border border-brand px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand-muted"

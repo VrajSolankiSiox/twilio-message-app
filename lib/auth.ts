@@ -157,12 +157,21 @@ export async function requireAdmin(): Promise<SessionUser> {
   return session;
 }
 
-/** Admin of one specific organization (e.g. tools that exist only for RevenelX Blue). */
+/** Any signed-in member of one specific organization (e.g. tools that exist only for RevenelX Blue). */
+export async function requireOrganizationMember(
+  organizationId: string
+): Promise<SessionUser> {
+  const session = await requireSession();
+  if (session.organizationId !== organizationId) throw new Error("Forbidden");
+  return session;
+}
+
+/** Admin of one specific organization. */
 export async function requireOrganizationAdmin(
   organizationId: string
 ): Promise<SessionUser> {
-  const session = await requireAdmin();
-  if (session.organizationId !== organizationId) throw new Error("Forbidden");
+  const session = await requireOrganizationMember(organizationId);
+  if (session.role !== "admin") throw new Error("Forbidden");
   return session;
 }
 
