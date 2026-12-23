@@ -1,0 +1,2 @@
+# Shell scripts run on Linux (the deploy VM); CRLF breaks them there.
+*.sh text eol=lf

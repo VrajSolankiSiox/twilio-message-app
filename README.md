@@ -336,11 +336,14 @@ Never commit `.env`, `.env.local` or `backend/.env`.
 
 ## 9. Deployment
 
-**API (GCP VM).** A push to `main` runs `.github/workflows/deploy-api.yml`, which:
-1. connects to the VM over SSH (secrets `VM_HOST`, `VM_USER`, `VM_SSH_KEY`);
-2. runs `git pull` in `~/revenelxapp/twilio-message-app`, and in `/opt/revenelx` if that checkout exists;
-3. runs `systemctl restart revenelx-api` and checks that the service is active;
-4. validates `backend/deploy/Caddyfile`, installs it to `/etc/caddy/Caddyfile` and reloads Caddy.
+**API (GCP VM).** A push to `main` runs `.github/workflows/deploy-api.yml`. It can also be started by hand from the Actions tab (**Run workflow**). It:
+1. checks the secrets `VM_HOST`, `VM_USER` and `VM_SSH_KEY` and logs in over SSH. A refused key fails here, and the log prints the public key the VM must accept. Optional secrets: `VM_PORT` (default 22) and `VM_KNOWN_HOSTS` (pins the VM's host key);
+2. pipes `backend/deploy/remote-deploy.sh` to the VM, which moves the service directory (the unit's `WorkingDirectory`, `/opt/revenelx`) and `~/revenelxapp/twilio-message-app` to `origin/main`. Hand edits on the VM are stashed and local commits are kept on a `pre-deploy-*` branch, so drift never blocks a deploy;
+3. runs `npm ci` when `node_modules` was not built from the current `package-lock.json`. It installs into a temp directory and swaps it in only on success;
+4. restarts `revenelx-api` and waits up to 60 s for `http://127.0.0.1:4000/health`. If it does not answer, the job fails and shows the last 60 lines of the service log;
+5. if `backend/deploy/Caddyfile` differs from `/etc/caddy/Caddyfile`, validates it, installs it and reloads Caddy.
+
+Any step that fails stops the deploy and shows up as a red job with the reason. The VM user needs passwordless `sudo`.
 
 The systemd unit (`backend/deploy/revenelx-api.service`) runs `npm run start:api` from `/opt/revenelx` as `www-data`, reads its environment from `/opt/revenelx/backend/.env`, and has `Restart=always`.
 
