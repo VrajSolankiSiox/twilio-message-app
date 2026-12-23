@@ -100,7 +100,8 @@ jobs:
           echo "$out"
           case "$out" in
             *"Permission denied"*)
-              echo "::error::The VM refused the deploy key for VM_USER. Add this public key to VM_USER's SSH keys (GCP Console > VM instance > Edit > SSH Keys; with OS Login on, use gcloud compute os-login ssh-keys add): $(cat ~/.ssh/deploy_key.pub)"
+              # GCP takes the Linux username from the key's last word, so it must be VM_USER.
+              echo "::error::The VM refused the deploy key for VM_USER. In GCP Console > VM instance > Edit > SSH Keys, add this public key with its last word replaced by the VM_USER username (with OS Login on, use gcloud compute os-login ssh-keys add instead): $(cut -d' ' -f1,2 ~/.ssh/deploy_key.pub) VM_USER"
               ;;
             *"Host key verification failed"*|*"REMOTE HOST IDENTIFICATION HAS CHANGED"*)
               echo "::error::The VM's host key does not match VM_KNOWN_HOSTS. Update or delete that secret."
